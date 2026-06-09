@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ChevronDown, Send, ArrowLeft, ShieldCheck } from "lucide-react";
 import { PageShell } from "@/components/layout/PageShell";
 import { getProduct, products } from "@/data/products";
+import type { Product } from "@/data/products";
 import { TELEGRAM_URL } from "@/lib/telegram";
 
 export const Route = createFileRoute("/products/$slug")({
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
     const p = getProduct(params.slug);
     if (!p) throw notFound();
-    return p;
+    return p as Product;
   },
   component: ProductPage,
 });
