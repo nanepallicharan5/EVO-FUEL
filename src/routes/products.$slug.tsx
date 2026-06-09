@@ -32,7 +32,7 @@ const accentGlow: Record<string, string> = {
 };
 
 function ProductPage() {
-  const p = Route.useLoaderData();
+  const p = Route.useLoaderData() as Product;
   const [batch, setBatch] = useState("");
   const [open, setOpen] = useState<number | null>(0);
 
