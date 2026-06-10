@@ -178,6 +178,7 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   font-weight: 700;
+  padding-inline-end: 0.15em;
 }
 
 @utility text-gold-gradient {
