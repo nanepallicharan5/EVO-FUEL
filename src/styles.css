@@ -185,6 +185,9 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  display: inline-block;
+  padding-block: 0.12em;
+  line-height: 1.1;
 }
 
 @utility glass-panel {
