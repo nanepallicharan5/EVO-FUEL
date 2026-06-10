@@ -63,7 +63,7 @@ export function Header() {
             rel="noopener"
             className="btn-gold text-[11px] hidden sm:inline-flex items-center gap-2"
           >
-            <Send className="w-3.5 h-3.5" /> Order via Telegram
+            <Send className="w-3.5 h-3.5" /> Order Now
           </a>
           <button
             onClick={() => setOpen(true)}
@@ -116,7 +116,7 @@ export function Header() {
             rel="noopener"
             className="btn-gold mt-10 inline-flex items-center gap-2 text-[11px] w-full justify-center"
           >
-            <Send className="w-3.5 h-3.5" /> Order via Telegram
+            <Send className="w-3.5 h-3.5" /> Order Now
           </a>
         </div>
       </div>
