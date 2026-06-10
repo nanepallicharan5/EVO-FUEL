@@ -81,10 +81,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Clinical sourcing. Open labels. Zero gastric bloat. Order ultra-premium sports nutrition direct via Telegram." },
       { name: "author", content: "EvoFuel Nutrition" },
       { property: "og:title", content: "EvoFuel Nutrition — Fuel The Evolution" },
-      { property: "og:description", content: "Ultra-premium, science-backed sports nutrition. Open-label transparency. Direct-to-athlete via Telegram." },
+      { property: "og:description", content: "Clinical sourcing. Open labels. Zero gastric bloat. Order ultra-premium sports nutrition direct via Telegram." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "EvoFuel Nutrition — Fuel The Evolution" },
+      { name: "twitter:description", content: "Clinical sourcing. Open labels. Zero gastric bloat. Order ultra-premium sports nutrition direct via Telegram." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f8b9d05e-88d8-4746-92db-ae03c4ae6190/id-preview-f4b19c02--08836d8b-08f5-4866-8487-baaa06364bb4.lovable.app-1781112785614.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f8b9d05e-88d8-4746-92db-ae03c4ae6190/id-preview-f4b19c02--08836d8b-08f5-4866-8487-baaa06364bb4.lovable.app-1781112785614.png" },
     ],
     links: [
       {
