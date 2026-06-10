@@ -43,56 +43,117 @@ function Index() {
   return (
     <PageShell>
       {/* HERO */}
-      <section className="relative min-h-[92vh] flex items-center overflow-hidden -mt-24 pt-24">
+      <section className="relative min-h-[92vh] flex items-center overflow-hidden -mt-24 pt-24 bg-[#0A0A0A]">
+        {/* Cinematic backdrop layers */}
         <video
           autoPlay muted loop playsInline
-          className="absolute inset-0 w-full h-full object-cover opacity-30"
+          className="absolute inset-0 w-full h-full object-cover opacity-20 z-0"
           src={heroVideo.url}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-velvet/40 via-velvet/70 to-velvet" />
+        <div className="absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_70%_50%,rgba(212,175,55,0.18),transparent_55%),radial-gradient(ellipse_at_20%_80%,rgba(10,10,10,0.9),transparent_60%)]" />
+        <div className="absolute inset-0 z-[1] bg-gradient-to-b from-[#0A0A0A]/60 via-[#0A0A0A]/40 to-[#0A0A0A]" />
+        {/* Diagonal gold light streaks */}
+        <div className="absolute -right-40 top-10 w-[60%] h-[120%] z-[1] opacity-40 rotate-12 blur-3xl bg-[linear-gradient(180deg,transparent,rgba(229,169,59,0.25),transparent)]" />
+        <div className="absolute -left-32 -bottom-20 w-[40%] h-[80%] z-[1] opacity-30 -rotate-6 blur-3xl bg-[linear-gradient(180deg,transparent,rgba(212,175,55,0.18),transparent)]" />
         <div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full opacity-50 animate-glow"
-          style={{ background: "radial-gradient(circle, rgba(212,175,55,0.25) 0%, transparent 60%)" }}
+          className="absolute right-[10%] top-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full opacity-60 animate-glow z-[1]"
+          style={{ background: "radial-gradient(circle, rgba(229,169,59,0.28) 0%, transparent 60%)" }}
         />
-        <div className="relative mx-auto max-w-7xl px-5 grid lg:grid-cols-2 gap-12 items-center py-20">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm gold-border text-[10px] heading-track text-gold mb-8">
-              <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" /> Open-Label · Independently Assayed
+
+        <div className="relative z-[2] mx-auto max-w-7xl px-5 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center py-20">
+          {/* LEFT — Copy & CTAs */}
+          <div className="relative">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm gold-border text-[10px] heading-track text-gold mb-8 bg-black/40 backdrop-blur-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+              Open-Label · Independently Assayed
             </div>
-            <h1 className="heading-track text-5xl sm:text-6xl lg:text-7xl leading-[0.95] mb-6">
-              <span className="block text-foreground">Fuel</span>
+
+            <h1 className="font-display font-black uppercase text-white text-[3.25rem] sm:text-7xl lg:text-[5.5rem] leading-[0.92] tracking-[0.02em] mb-7">
+              <span className="block text-white drop-shadow-[0_2px_30px_rgba(0,0,0,0.6)]">
+                Fuel
+              </span>
               <span className="block text-gold-gradient">The Evolution.</span>
             </h1>
-            <p className="text-base sm:text-lg text-muted-foreground max-w-xl mb-10 leading-relaxed">
+
+            <p className="text-base sm:text-lg text-white/65 max-w-xl mb-10 leading-relaxed font-light">
               Clinical sourcing. Open labels. Zero gastric bloat. Your physical
               transformation, precisely engineered — and delivered direct via Telegram.
             </p>
+
             <div className="flex flex-wrap gap-4">
-              <a href={TELEGRAM_URL} target="_blank" rel="noopener" className="btn-gold inline-flex items-center gap-2 text-xs">
+              <a
+                href={TELEGRAM_URL}
+                target="_blank"
+                rel="noopener"
+                className="btn-gold inline-flex items-center gap-2 text-xs"
+              >
                 <Send className="w-4 h-4" /> Order Now
               </a>
-              <Link to="/science" className="btn-ghost-gold inline-flex items-center gap-2 text-xs">
+              <Link
+                to="/science"
+                className="btn-ghost-gold inline-flex items-center gap-2 text-xs"
+              >
                 Explore The Science <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
+
             <div className="grid grid-cols-3 gap-6 mt-14 max-w-md">
               {[
                 { v: "91.2%", l: "Verified Protein" },
                 { v: "0g", l: "Hidden Fillers" },
                 { v: "100%", l: "Open Label" },
               ].map((s) => (
-                <div key={s.l}>
+                <div key={s.l} className="border-l border-gold/30 pl-4">
                   <div className="heading-track text-2xl text-gold-bright">{s.v}</div>
-                  <div className="text-[10px] uppercase tracking-widest text-muted-foreground mt-1">{s.l}</div>
+                  <div className="text-[10px] uppercase tracking-widest text-white/50 mt-1">
+                    {s.l}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
-          <div className="relative">
-            <div className="absolute inset-0 blur-3xl bg-gold/20 rounded-full" />
-            <img src={stage.url} alt="EvoFuel Whey Protein" className="relative w-full rounded-sm shadow-2xl gold-border" />
+
+          {/* RIGHT — Product showcase on tiered obsidian podium */}
+          <div className="relative h-[460px] sm:h-[560px] lg:h-[620px]">
+            {/* Backlight halo */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div
+                className="w-[85%] h-[70%] rounded-full blur-3xl"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(229,169,59,0.45) 0%, rgba(212,175,55,0.18) 35%, transparent 70%)",
+                }}
+              />
+            </div>
+            {/* Vertical gold light streaks behind product */}
+            <div className="absolute left-1/2 top-0 -translate-x-1/2 w-px h-full bg-gradient-to-b from-transparent via-gold/40 to-transparent" />
+            <div className="absolute left-[35%] top-0 w-px h-full bg-gradient-to-b from-transparent via-gold/20 to-transparent" />
+            <div className="absolute left-[65%] top-0 w-px h-full bg-gradient-to-b from-transparent via-gold/20 to-transparent" />
+
+            {/* Product image — centered hero pack */}
+            <div className="relative h-full flex items-end justify-center pb-16 sm:pb-20">
+              <img
+                src={stage.url}
+                alt="EvoFuel premium supplement lineup"
+                className="relative z-10 w-[88%] max-w-[520px] object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,0.7)] drop-shadow-[0_0_60px_rgba(229,169,59,0.25)]"
+              />
+            </div>
+
+            {/* Tiered reflective obsidian podium */}
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full pointer-events-none">
+              <div className="mx-auto w-[90%] h-3 rounded-full bg-gradient-to-r from-transparent via-gold/40 to-transparent blur-[2px]" />
+              <div className="mx-auto mt-1 w-[78%] h-14 rounded-[2px] bg-gradient-to-b from-[#1a1a1a] via-[#0e0e0e] to-black border-t border-gold/20 shadow-[0_30px_60px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(229,169,59,0.15)]" />
+              <div className="mx-auto w-[88%] h-8 rounded-[2px] bg-gradient-to-b from-[#141414] to-black border-t border-white/5 shadow-[0_20px_40px_rgba(0,0,0,0.7)]" />
+              <div className="mx-auto w-[96%] h-6 rounded-[2px] bg-gradient-to-b from-[#101010] to-black border-t border-white/5" />
+            </div>
+
+            {/* Floor reflection mask */}
+            <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#0A0A0A] to-transparent" />
           </div>
         </div>
+
+        {/* Bottom fade into next section */}
+        <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-b from-transparent to-velvet z-[2] pointer-events-none" />
       </section>
 
       {/* TRANSPARENCY TICKER */}
