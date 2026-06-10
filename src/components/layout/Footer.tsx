@@ -27,7 +27,7 @@ export function Footer() {
             rel="noopener"
             className="btn-gold mt-6 inline-flex items-center gap-2 text-[11px]"
           >
-            <Send className="w-3.5 h-3.5" /> Order via Telegram
+            <Send className="w-3.5 h-3.5" /> Order Now
           </a>
         </div>
         <div>
