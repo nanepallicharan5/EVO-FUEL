@@ -1,4 +1,4 @@
-export const TELEGRAM_URL = "https://t.me/EvoFuelNutritionBot";
+export const TELEGRAM_URL = "https://t.me/evo_nexusbotv";
 
 export function openTelegram() {
   if (typeof window !== "undefined") {
