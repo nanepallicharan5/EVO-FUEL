@@ -69,7 +69,7 @@ function Index() {
             </p>
             <div className="flex flex-wrap gap-4">
               <a href={TELEGRAM_URL} target="_blank" rel="noopener" className="btn-gold inline-flex items-center gap-2 text-xs">
-                <Send className="w-4 h-4" /> Secure via Telegram
+                <Send className="w-4 h-4" /> Order Now
               </a>
               <Link to="/science" className="btn-ghost-gold inline-flex items-center gap-2 text-xs">
                 Explore The Science <ArrowRight className="w-4 h-4" />
@@ -208,7 +208,7 @@ function Index() {
               arrives sealed, dated, and tamper-evident.
             </p>
             <a href={TELEGRAM_URL} target="_blank" rel="noopener" className="btn-gold inline-flex items-center gap-2 text-xs">
-              <Send className="w-4 h-4" /> Open Telegram Concierge
+              <Send className="w-4 h-4" /> Order Now
             </a>
           </div>
         </div>
