@@ -279,4 +279,9 @@
     50% { opacity: 0.7; }
   }
   .animate-glow { animation: glowPulse 4s ease-in-out infinite; }
+
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.6; }
+    50%      { transform: translate3d(0, -18px, 0); opacity: 1; }
+  }
 }
