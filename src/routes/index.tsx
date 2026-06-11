@@ -1,12 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowRight, Send, ShieldCheck, FlaskConical, Microscope, BadgeCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight, Send, ShieldCheck, FlaskConical, Microscope, BadgeCheck,
+  Beaker, Atom, Droplet, Zap, Trophy, Star, MessageCircle, Phone,
+  Instagram, Youtube, Facebook, CircleDot, Sparkles, Activity, Flame,
+  HeartPulse, Truck, Headphones, Target, CheckCircle2, Crown,
+} from "lucide-react";
 import { PageShell } from "@/components/layout/PageShell";
+import whey from "@/assets/evofuel-whey.png.asset.json";
+import creatine from "@/assets/evofuel-creatine.png.asset.json";
 import stage from "@/assets/evofuel-stage.png.asset.json";
 import heroVideo from "@/assets/evofuel-hero.mp4.asset.json";
-import { products } from "@/data/products";
 import { TELEGRAM_URL } from "@/lib/telegram";
+import { Logo } from "@/components/brand/Logo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -20,257 +27,480 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const TICKER = [
-  "BATCH EF-WPI-402 · 91.2% VERIFIED PROTEIN",
-  "HEAVY METAL CERTIFICATE · PASSED",
-  "BATCH EF-CRT-118 · 99.94% CREATINE PURITY",
-  "INDEPENDENT ASSAY · LABDOOR APPROVED",
-  "BATCH EF-BCA-077 · 5.02g VERIFIED BCAA",
-  "ZERO BANNED SUBSTANCES · WADA COMPLIANT",
+const HERO_PRODUCTS = [
+  { id: "whey", name: "Whey Protein", chamber: "Temple of Growth", icon: Beaker, status: "In Stock", tone: "ok" as const },
+  { id: "creatine", name: "Creatine", chamber: "Fortress of Strength", icon: Atom, status: "In Stock", tone: "ok" as const },
+  { id: "bcaa", name: "BCAA", chamber: "Recovery Sanctuary", icon: Droplet, status: "Low Stock", tone: "warn" as const },
+  { id: "pre", name: "Pre-Workout", chamber: "Energy Reactor", icon: Zap, status: "In Stock", tone: "ok" as const },
+  { id: "perf", name: "Performance Series", chamber: "Evolution Chamber", icon: Trophy, status: "Coming Soon", tone: "coming" as const },
+];
+
+const PRODUCT_SECTIONS = [
+  {
+    id: "whey", eyebrow: "01 · Temple of Growth", title: "Whey Protein",
+    subtitle: "Double Rich Chocolate · 5LB",
+    image: whey.url, status: "In Stock", tone: "ok" as const,
+    benefits: [
+      { k: "24g", v: "Cross-Flow Isolate" },
+      { k: "5.5g", v: "Naturally Occurring BCAAs" },
+      { k: "4g", v: "Glutamine Complex" },
+      { k: "68", v: "Clinical Servings" },
+    ],
+    copy: "A pharmaceutical-grade isolate engineered for mTOR ignition. Cold-water dispersion. Zero thickeners. Zero gastric noise.",
+  },
+  {
+    id: "creatine", eyebrow: "02 · Fortress of Strength", title: "Creatine Monohydrate",
+    subtitle: "Unflavored · 500g · Creapure®",
+    image: creatine.url, status: "In Stock", tone: "ok" as const,
+    benefits: [
+      { k: "5g", v: "Per Clinical Dose" },
+      { k: "99.9%", v: "Verified Purity" },
+      { k: "200", v: "Micronized Mesh" },
+      { k: "+12%", v: "Strength Output" },
+    ],
+    copy: "Phosphocreatine saturation engineered for explosive ATP regeneration. The most studied ergogenic substrate in human performance.",
+  },
+  {
+    id: "bcaa", eyebrow: "03 · Recovery Sanctuary", title: "BCAA 5000",
+    subtitle: "Blue Raspberry · 2:1:1 Ratio",
+    image: stage.url, status: "Low Stock", tone: "warn" as const,
+    benefits: [
+      { k: "5g", v: "Instantized BCAAs" },
+      { k: "2:1:1", v: "Clinical Ratio" },
+      { k: "0mg", v: "Caffeine" },
+      { k: "320mg", v: "Electrolyte Bed" },
+    ],
+    copy: "Plasma-saturating amino acids that outcompete tryptophan transport, suppressing fatigue and preserving lean tissue mid-session.",
+  },
+  {
+    id: "pre", eyebrow: "04 · Energy Reactor", title: "Pre-Workout",
+    subtitle: "Fruit Punch · Surgical Stimulation",
+    image: stage.url, status: "In Stock", tone: "ok" as const,
+    benefits: [
+      { k: "6g", v: "L-Citrulline Malate" },
+      { k: "3.2g", v: "Beta-Alanine" },
+      { k: "350mg", v: "Caffeine Matrix" },
+      { k: "1.5g", v: "L-Tyrosine" },
+    ],
+    copy: "Vascular expansion, CNS priming, lactic-threshold delay — fully disclosed milligram dosing. No proprietary smokescreens.",
+  },
+  {
+    id: "perf", eyebrow: "05 · Evolution Chamber", title: "Performance Series",
+    subtitle: "All-In-One Unified Formula",
+    image: stage.url, status: "Coming Soon", tone: "coming" as const,
+    benefits: [
+      { k: "Elite", v: "Focus Architecture" },
+      { k: "Peak", v: "Strength Substrate" },
+      { k: "Max", v: "Endurance Reserve" },
+      { k: "8K", v: "Vascular Output" },
+    ],
+    copy: "The unified flagship — pump, power, focus and recovery converged into a single tier reserved for committed athletes.",
+  },
+];
+
+const REASONS = [
+  { ic: Crown, t: "Premium Quality", d: "Pharmaceutical-grade raw materials sourced from globally certified facilities." },
+  { ic: FlaskConical, t: "Scientific Formulation", d: "Every milligram dosed against published clinical literature — never proprietary blends." },
+  { ic: ShieldCheck, t: "Trusted Ingredients", d: "Independent third-party batch verification on heavy metals, banned substances, and purity." },
+  { ic: Truck, t: "Fast Delivery", d: "Sealed, dated, tamper-evident logistics direct from our verified concierge channel." },
+  { ic: Headphones, t: "Customer Support", d: "White-glove athlete support, available across Telegram and WhatsApp around the clock." },
+  { ic: Target, t: "Performance Driven", d: "Formulated by competitive coaches — engineered for athletes who refuse compromise." },
 ];
 
 const GOALS = [
-  { id: "build", label: "Build Muscle", desc: "Hypertrophy & lean mass" },
-  { id: "strength", label: "Increase Strength", desc: "Maximal force output" },
-  { id: "recovery", label: "Improve Recovery", desc: "Inter-session adaptation" },
-  { id: "performance", label: "Unlock Performance", desc: "Elite training capacity" },
+  { id: "build", label: "Muscle Building", kcal: 3200, p: 220, c: 380, f: 90 },
+  { id: "gain", label: "Weight Gain", kcal: 3600, p: 200, c: 460, f: 100 },
+  { id: "cut", label: "Fat Loss", kcal: 2100, p: 210, c: 180, f: 70 },
+  { id: "maint", label: "Maintenance", kcal: 2700, p: 170, c: 300, f: 85 },
 ] as const;
 
+const TESTIMONIALS = [
+  { n: "Marcus A.", r: "National Powerlifter", q: "The Whey Protein hits different. Zero bloat, clean macros, and recovery between sessions has been transformative.", avatar: "https://i.pravatar.cc/120?img=12" },
+  { n: "Sienna K.", r: "Olympia Bikini Athlete", q: "EvoFuel's transparency is unmatched. Their open-label dosing is exactly what serious athletes have asked for.", avatar: "https://i.pravatar.cc/120?img=47" },
+  { n: "Daniel V.", r: "Strength Coach, IFBB", q: "I've put my entire roster on the Performance Series stack. The results speak louder than any marketing copy.", avatar: "https://i.pravatar.cc/120?img=33" },
+];
+
+function statusDot(tone: "ok" | "warn" | "coming") {
+  if (tone === "ok") return "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]";
+  if (tone === "warn") return "bg-gold shadow-[0_0_10px_rgba(229,169,59,0.8)]";
+  return "bg-rose-400 shadow-[0_0_10px_rgba(244,114,114,0.7)]";
+}
+
 function Index() {
-  const [goal, setGoal] = useState<string>("build");
-  const filtered = products.filter((p) => p.goals.includes(goal));
+  // Diet planner state
+  const [goal, setGoal] = useState<(typeof GOALS)[number]["id"]>("build");
+  const selected = GOALS.find((g) => g.id === goal)!;
+
+  // Tracker (animated demo progress)
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    const t = setTimeout(() => setProgress(1), 250);
+    return () => clearTimeout(t);
+  }, [goal]);
+
+  // Floating particles (lightweight)
+  const particles = useRef(Array.from({ length: 28 }).map((_, i) => ({
+    id: i,
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    s: Math.random() * 2 + 1,
+    d: Math.random() * 8 + 6,
+    delay: Math.random() * 6,
+  })));
+
+  const trackerRows = [
+    { label: "Calories", value: Math.round(selected.kcal * 0.62), goal: selected.kcal, unit: "kcal", icon: Flame },
+    { label: "Protein", value: Math.round(selected.p * 0.78), goal: selected.p, unit: "g", icon: Activity },
+    { label: "Carbs", value: Math.round(selected.c * 0.55), goal: selected.c, unit: "g", icon: Sparkles },
+    { label: "Fats", value: Math.round(selected.f * 0.7), goal: selected.f, unit: "g", icon: HeartPulse },
+    { label: "Water", value: 2.4, goal: 3.5, unit: "L", icon: Droplet },
+  ];
 
   return (
     <PageShell>
-      {/* HERO */}
-      <section className="relative min-h-[92vh] flex items-center overflow-hidden -mt-24 pt-24 bg-[#0A0A0A]">
-        {/* Cinematic backdrop layers */}
-        <video
-          autoPlay muted loop playsInline
-          className="absolute inset-0 w-full h-full object-cover opacity-20 z-0"
-          src={heroVideo.url}
-        />
-        <div className="absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_70%_50%,rgba(212,175,55,0.18),transparent_55%),radial-gradient(ellipse_at_20%_80%,rgba(10,10,10,0.9),transparent_60%)]" />
-        <div className="absolute inset-0 z-[1] bg-gradient-to-b from-[#0A0A0A]/60 via-[#0A0A0A]/40 to-[#0A0A0A]" />
-        {/* Diagonal gold light streaks */}
-        <div className="absolute -right-40 top-10 w-[60%] h-[120%] z-[1] opacity-40 rotate-12 blur-3xl bg-[linear-gradient(180deg,transparent,rgba(229,169,59,0.25),transparent)]" />
-        <div className="absolute -left-32 -bottom-20 w-[40%] h-[80%] z-[1] opacity-30 -rotate-6 blur-3xl bg-[linear-gradient(180deg,transparent,rgba(212,175,55,0.18),transparent)]" />
-        <div
-          className="absolute right-[10%] top-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full opacity-60 animate-glow z-[1]"
-          style={{ background: "radial-gradient(circle, rgba(229,169,59,0.28) 0%, transparent 60%)" }}
-        />
+      {/* ============ HERO ============ */}
+      <section className="relative min-h-[100vh] overflow-hidden -mt-24 pt-24 bg-[#070707]">
+        {/* Backdrop layers */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(229,169,59,0.18),transparent_55%),radial-gradient(ellipse_at_10%_90%,rgba(0,0,0,0.95),transparent_60%)]" />
+        <div className="absolute -left-40 top-10 w-[55%] h-[120%] opacity-30 -rotate-6 blur-3xl bg-[linear-gradient(180deg,transparent,rgba(212,175,55,0.22),transparent)]" />
+        <div className="absolute -right-40 -bottom-20 w-[50%] h-[100%] opacity-25 rotate-12 blur-3xl bg-[linear-gradient(180deg,transparent,rgba(229,169,59,0.2),transparent)]" />
+        {/* Floating particles */}
+        <div className="absolute inset-0 pointer-events-none">
+          {particles.current.map((p) => (
+            <span key={p.id}
+              className="absolute rounded-full bg-gold/70"
+              style={{
+                left: `${p.x}%`, top: `${p.y}%`,
+                width: `${p.s}px`, height: `${p.s}px`,
+                animation: `float ${p.d}s ease-in-out ${p.delay}s infinite`,
+                boxShadow: "0 0 8px rgba(229,169,59,0.7)",
+              }}
+            />
+          ))}
+        </div>
 
-        <div className="relative z-[2] mx-auto max-w-7xl px-5 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center py-20">
-          {/* LEFT — Copy & CTAs */}
-          <div className="relative">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm gold-border text-[10px] heading-track text-gold mb-8 bg-black/40 backdrop-blur-sm">
+        <div className="relative mx-auto max-w-[1440px] px-5 lg:px-10 py-12 lg:py-20 grid lg:grid-cols-[1fr_2.2fr_1.1fr] gap-8 items-center min-h-[80vh]">
+          {/* LEFT */}
+          <div className="relative z-10">
+            <Logo className="h-12 w-12 mb-8" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm gold-border text-[10px] heading-track text-gold mb-7 bg-black/40 backdrop-blur-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
-              Open-Label · Independently Assayed
+              The Rolls-Royce of Sports Nutrition
             </div>
-
-            <h1 className="font-display font-black uppercase text-white text-[3.25rem] sm:text-7xl lg:text-[5.5rem] leading-[0.92] tracking-[0.02em] mb-7">
-              <span className="block text-white drop-shadow-[0_2px_30px_rgba(0,0,0,0.6)]">
-                Fuel
-              </span>
+            <h1 className="font-display font-black uppercase text-white text-[2.6rem] sm:text-6xl leading-[0.95] tracking-[0.01em] mb-6">
+              <span className="block" style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", serif', fontStyle: "italic", fontWeight: 500 }}>Fuel</span>
               <span className="block text-gold-gradient">The Evolution.</span>
             </h1>
-
-            <p className="text-base sm:text-lg text-white/65 max-w-xl mb-10 leading-relaxed font-light">
-              Clinical sourcing. Open labels. Zero gastric bloat. Your physical
-              transformation, precisely engineered — and delivered direct via Telegram.
+            <p className="text-sm sm:text-base text-white/65 max-w-md mb-8 leading-relaxed font-light">
+              An ultra-premium, clinically engineered sports nutrition ecosystem — built for athletes who measure progress in milligrams, not marketing.
             </p>
-
-            <div className="flex flex-wrap gap-4">
-              <a
-                href={TELEGRAM_URL}
-                target="_blank"
-                rel="noopener"
-                className="btn-gold inline-flex items-center gap-2 text-xs"
-              >
+            <div className="flex flex-col sm:flex-row gap-3">
+              <a href={TELEGRAM_URL} target="_blank" rel="noopener" className="btn-gold inline-flex items-center justify-center gap-2 text-xs">
                 <Send className="w-4 h-4" /> Order Now
               </a>
-              <Link
-                to="/science"
-                className="btn-ghost-gold inline-flex items-center gap-2 text-xs"
-              >
-                Explore The Science <ArrowRight className="w-4 h-4" />
+              <Link to="/products" className="btn-ghost-gold inline-flex items-center justify-center gap-2 text-xs">
+                Explore Products <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
+          </div>
 
-            <div className="grid grid-cols-3 gap-6 mt-14 max-w-md">
-              {[
-                { v: "91.2%", l: "Verified Protein" },
-                { v: "0g", l: "Hidden Fillers" },
-                { v: "100%", l: "Open Label" },
-              ].map((s) => (
-                <div key={s.l} className="border-l border-gold/30 pl-4">
-                  <div className="heading-track text-2xl text-gold-bright">{s.v}</div>
-                  <div className="text-[10px] uppercase tracking-widest text-white/50 mt-1">
-                    {s.l}
-                  </div>
+          {/* CENTER VIDEO */}
+          <div className="relative">
+            <div className="absolute -inset-8 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(229,169,59,0.35),transparent_70%)] blur-3xl" />
+            <div className="relative rounded-2xl overflow-hidden gold-border bg-black aspect-[16/10] shadow-[0_40px_120px_rgba(0,0,0,0.8),0_0_60px_rgba(229,169,59,0.18)]">
+              <video autoPlay muted loop playsInline className="w-full h-full object-cover" src={heroVideo.url} />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
+              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex items-end justify-between">
+                <div>
+                  <div className="text-[10px] heading-track text-gold mb-1">EvoFuel · Cinematic Reel</div>
+                  <div className="font-display font-bold text-white text-lg sm:text-2xl">Engineered. Tested. Trusted.</div>
                 </div>
-              ))}
+                <div className="hidden sm:flex items-center gap-2 text-[10px] heading-track text-white/70 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/10">
+                  <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" /> LIVE
+                </div>
+              </div>
+              {/* reflection */}
+              <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
             </div>
           </div>
 
-          {/* RIGHT — Product showcase on tiered obsidian podium */}
-          <div className="relative h-[460px] sm:h-[560px] lg:h-[620px]">
-            {/* Backlight halo */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div
-                className="w-[85%] h-[70%] rounded-full blur-3xl"
+          {/* RIGHT — floating product nav */}
+          <aside className="relative z-10">
+            <div className="glass-panel rounded-xl p-4 lg:p-5 lg:sticky lg:top-28">
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-gold/15">
+                <div className="text-[10px] heading-track text-gold">Collection · 2026</div>
+                <Crown className="w-3.5 h-3.5 text-gold-bright" />
+              </div>
+              <div className="space-y-2">
+                {HERO_PRODUCTS.map((p) => (
+                  <a
+                    key={p.id}
+                    href={`#${p.id}`}
+                    className="group flex items-center gap-3 p-3 rounded-lg border border-transparent hover:border-gold/30 hover:bg-gold/5 transition-all duration-300"
+                  >
+                    <div className="w-9 h-9 rounded-md grid place-items-center bg-gradient-to-br from-[#1a1a1a] to-black border border-gold/20 group-hover:border-gold/60 transition-colors shrink-0">
+                      <p.icon className="w-4 h-4 text-gold-bright" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-white truncate">{p.name}</div>
+                      <div className="text-[10px] text-white/40 truncate">{p.chamber}</div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className={`w-2 h-2 rounded-full ${statusDot(p.tone)}`} />
+                      <span className="text-[9px] heading-track text-white/60 hidden lg:inline">{p.status}</span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+              <a href={TELEGRAM_URL} target="_blank" rel="noopener" className="mt-5 btn-gold w-full inline-flex items-center justify-center gap-2 text-[10px]">
+                <Send className="w-3.5 h-3.5" /> Order Concierge
+              </a>
+            </div>
+          </aside>
+        </div>
+
+        <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-b from-transparent to-velvet pointer-events-none" />
+      </section>
+
+      {/* ============ PRODUCT SECTIONS ============ */}
+      {PRODUCT_SECTIONS.map((p, i) => (
+        <section
+          key={p.id} id={p.id}
+          className="relative min-h-screen flex items-center overflow-hidden py-24 lg:py-32 border-t border-gold/10"
+        >
+          {/* particles */}
+          <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_50%,rgba(229,169,59,0.15),transparent_60%)]" />
+            {Array.from({ length: 16 }).map((_, k) => (
+              <span key={k} className="absolute w-1 h-1 rounded-full bg-gold/60"
                 style={{
-                  background:
-                    "radial-gradient(circle, rgba(229,169,59,0.45) 0%, rgba(212,175,55,0.18) 35%, transparent 70%)",
-                }}
-              />
-            </div>
-            {/* Vertical gold light streaks behind product */}
-            <div className="absolute left-1/2 top-0 -translate-x-1/2 w-px h-full bg-gradient-to-b from-transparent via-gold/40 to-transparent" />
-            <div className="absolute left-[35%] top-0 w-px h-full bg-gradient-to-b from-transparent via-gold/20 to-transparent" />
-            <div className="absolute left-[65%] top-0 w-px h-full bg-gradient-to-b from-transparent via-gold/20 to-transparent" />
-
-            {/* Product image — centered hero pack */}
-            <div className="relative h-full flex items-end justify-center pb-16 sm:pb-20">
-              <img
-                src={stage.url}
-                alt="EvoFuel premium supplement lineup"
-                className="relative z-10 w-[88%] max-w-[520px] object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,0.7)] drop-shadow-[0_0_60px_rgba(229,169,59,0.25)]"
-              />
-            </div>
-
-            {/* Tiered reflective obsidian podium */}
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full pointer-events-none">
-              <div className="mx-auto w-[90%] h-3 rounded-full bg-gradient-to-r from-transparent via-gold/40 to-transparent blur-[2px]" />
-              <div className="mx-auto mt-1 w-[78%] h-14 rounded-[2px] bg-gradient-to-b from-[#1a1a1a] via-[#0e0e0e] to-black border-t border-gold/20 shadow-[0_30px_60px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(229,169,59,0.15)]" />
-              <div className="mx-auto w-[88%] h-8 rounded-[2px] bg-gradient-to-b from-[#141414] to-black border-t border-white/5 shadow-[0_20px_40px_rgba(0,0,0,0.7)]" />
-              <div className="mx-auto w-[96%] h-6 rounded-[2px] bg-gradient-to-b from-[#101010] to-black border-t border-white/5" />
-            </div>
-
-            {/* Floor reflection mask */}
-            <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#0A0A0A] to-transparent" />
+                  left: `${(k * 53) % 100}%`, top: `${(k * 37) % 100}%`,
+                  animation: `float ${6 + (k % 5)}s ease-in-out ${k * 0.3}s infinite`,
+                  boxShadow: "0 0 6px rgba(229,169,59,0.7)",
+                }} />
+            ))}
           </div>
-        </div>
 
-        {/* Bottom fade into next section */}
-        <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-b from-transparent to-velvet z-[2] pointer-events-none" />
-      </section>
-
-      {/* TRANSPARENCY TICKER */}
-      <section className="border-y border-gold/15 bg-obsidian/60 py-4 overflow-hidden">
-        <div className="flex gap-12 animate-marquee whitespace-nowrap">
-          {[...TICKER, ...TICKER].map((t, i) => (
-            <span key={i} className="text-[11px] font-mono tracking-widest text-gold/80 flex items-center gap-3">
-              <BadgeCheck className="w-3.5 h-3.5 text-gold-bright" /> {t}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      {/* GOAL MATRIX */}
-      <section className="py-28 mx-auto max-w-7xl px-5">
-        <div className="text-center mb-14">
-          <div className="heading-track text-xs text-gold mb-3">Goal-Based Navigation</div>
-          <h2 className="heading-track text-3xl sm:text-5xl">Engineer Your Outcome.</h2>
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {GOALS.map((g) => (
-            <button
-              key={g.id}
-              onClick={() => setGoal(g.id)}
-              className={`p-6 text-left transition-all duration-300 rounded-sm ${
-                goal === g.id
-                  ? "btn-gold !p-6 !rounded-sm"
-                  : "glass-panel hover:border-gold/40"
-              }`}
-            >
-              <div className={`heading-track text-sm mb-2 ${goal === g.id ? "text-obsidian" : "text-gold-bright"}`}>
-                {g.label}
+          <div className={`relative mx-auto max-w-7xl px-5 lg:px-10 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
+            <div>
+              <div className="text-[10px] heading-track text-gold mb-4">{p.eyebrow}</div>
+              <h2 className="text-4xl sm:text-6xl font-display font-black uppercase leading-[0.95] mb-3 text-white">
+                {p.title}
+              </h2>
+              <div className="text-sm heading-track text-gold-bright mb-6">{p.subtitle}</div>
+              <p className="text-base text-white/65 leading-relaxed max-w-lg mb-8 font-light">{p.copy}</p>
+              <div className="grid grid-cols-2 gap-3 max-w-lg mb-8">
+                {p.benefits.map((b) => (
+                  <div key={b.v} className="glass-panel rounded-md p-4">
+                    <div className="heading-track text-2xl text-gold-bright">{b.k}</div>
+                    <div className="text-[10px] uppercase tracking-widest text-white/50 mt-1">{b.v}</div>
+                  </div>
+                ))}
               </div>
-              <div className={`text-xs ${goal === g.id ? "text-obsidian/70" : "text-muted-foreground"}`}>
-                {g.desc}
+              <div className="flex flex-wrap items-center gap-4">
+                <a href={TELEGRAM_URL} target="_blank" rel="noopener" className="btn-gold inline-flex items-center gap-2 text-xs">
+                  <Send className="w-4 h-4" /> Order Now
+                </a>
+                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-gold/20 bg-black/40">
+                  <span className={`w-2 h-2 rounded-full ${statusDot(p.tone)}`} />
+                  <span className="text-[10px] heading-track text-white/70">{p.status}</span>
+                </div>
               </div>
-            </button>
-          ))}
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
-          {filtered.map((p) => (
-            <Link
-              to="/products/$slug"
-              params={{ slug: p.slug }}
-              key={p.slug}
-              className="product-card p-6 flex flex-col group"
-            >
-              <div className="aspect-square relative mb-5 overflow-hidden rounded-sm bg-obsidian/60">
-                <div className="absolute inset-0 bg-gold/10 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <img src={p.hero} alt={p.name} className="relative w-full h-full object-cover" />
-              </div>
-              <div className="text-[10px] heading-track text-gold mb-2">{p.category}</div>
-              <div className="heading-track text-base text-foreground mb-1">{p.name}</div>
-              <div className="text-xs text-muted-foreground">{p.tagline}</div>
-            </Link>
-          ))}
-        </div>
-      </section>
+            </div>
 
-      {/* ANTIDOTE */}
+            <div className="relative">
+              <div className="absolute inset-0 rounded-full blur-3xl bg-[radial-gradient(circle,rgba(229,169,59,0.4),transparent_65%)]" />
+              <img src={p.image} alt={p.title}
+                className="relative w-full max-w-[560px] mx-auto object-contain drop-shadow-[0_50px_80px_rgba(0,0,0,0.7)]" />
+            </div>
+          </div>
+        </section>
+      ))}
+
+      {/* ============ WHY EVOFUEL ============ */}
       <section className="py-28 bg-obsidian/40 border-y border-gold/10">
         <div className="mx-auto max-w-7xl px-5">
           <div className="text-center mb-14">
-            <div className="heading-track text-xs text-gold mb-3">The Antidote</div>
-            <h2 className="heading-track text-3xl sm:text-5xl">Why Choose EvoFuel.</h2>
+            <div className="heading-track text-xs text-gold mb-3">The Standard</div>
+            <h2 className="text-3xl sm:text-5xl font-display font-black uppercase text-white">Why Choose <span className="text-gold-gradient">EvoFuel</span></h2>
           </div>
-          <div className="grid md:grid-cols-3 gap-5">
-            {[
-              {
-                ic: FlaskConical,
-                bad: "Vague proprietary blends hiding under-dosed compounds.",
-                good: "100% open-label milligram disclosure on every active.",
-              },
-              {
-                ic: ShieldCheck,
-                bad: "Chemical thickeners, xanthan gums, gastric bloat.",
-                good: "Zero-filler fluid mechanics. Pure performance substrate.",
-              },
-              {
-                ic: Microscope,
-                bad: "Self-reported lab claims from in-house testing.",
-                good: "Independent third-party batch assays — publicly verifiable.",
-              },
-            ].map((row, i) => (
-              <div key={i} className="glass-panel p-7 rounded-sm">
-                <row.ic className="w-7 h-7 text-gold-bright mb-5" />
-                <div className="pb-5 border-b border-gold/15">
-                  <div className="text-[10px] heading-track text-destructive mb-2">Industry Cliché</div>
-                  <p className="text-sm text-muted-foreground line-through decoration-destructive/50">{row.bad}</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {REASONS.map((r) => (
+              <div key={r.t} className="glass-panel rounded-md p-7 group hover:border-gold/40 transition-all duration-300">
+                <div className="w-12 h-12 rounded-md grid place-items-center bg-gradient-to-br from-gold/20 to-transparent border border-gold/30 mb-5 group-hover:scale-105 transition-transform">
+                  <r.ic className="w-5 h-5 text-gold-bright" />
                 </div>
-                <div className="pt-5">
-                  <div className="text-[10px] heading-track text-gold mb-2">EvoFuel Standard</div>
-                  <p className="text-sm text-foreground leading-relaxed">{row.good}</p>
-                </div>
+                <div className="heading-track text-sm text-gold mb-2">{r.t}</div>
+                <p className="text-sm text-white/60 leading-relaxed">{r.d}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* TELEGRAM CTA */}
+      {/* ============ DIET PLANNER + TRACKER ============ */}
       <section className="py-28 mx-auto max-w-7xl px-5">
-        <div className="relative overflow-hidden rounded-sm glass-panel p-12 lg:p-20 text-center">
-          <div className="absolute inset-0 opacity-40" style={{ background: "radial-gradient(ellipse at center, rgba(212,175,55,0.3), transparent 70%)" }} />
-          <div className="relative">
-            <Send className="w-10 h-10 text-gold-bright mx-auto mb-6" />
-            <h2 className="heading-track text-3xl sm:text-5xl mb-5">
-              Direct From <span className="text-gold-gradient">The Source.</span>
+        <div className="text-center mb-14">
+          <div className="heading-track text-xs text-gold mb-3">Performance Dashboard</div>
+          <h2 className="text-3xl sm:text-5xl font-display font-black uppercase text-white">
+            Plan. <span className="text-gold-gradient">Track. Transform.</span>
+          </h2>
+        </div>
+
+        <div className="grid lg:grid-cols-[1fr_1.4fr] gap-6">
+          {/* PLANNER */}
+          <div className="glass-panel rounded-xl p-7">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <div className="text-[10px] heading-track text-gold mb-1">Diet Planner</div>
+                <div className="font-display font-bold text-white text-xl">Select Your Outcome</div>
+              </div>
+              <Target className="w-5 h-5 text-gold-bright" />
+            </div>
+            <div className="grid grid-cols-2 gap-3 mb-6">
+              {GOALS.map((g) => (
+                <button key={g.id} onClick={() => setGoal(g.id)}
+                  className={`p-4 rounded-md text-left transition-all duration-300 border ${
+                    goal === g.id
+                      ? "bg-gradient-to-br from-gold/20 to-transparent border-gold/60 shadow-[0_0_30px_rgba(229,169,59,0.2)]"
+                      : "bg-black/40 border-white/5 hover:border-gold/30"
+                  }`}>
+                  <div className={`heading-track text-xs mb-1 ${goal === g.id ? "text-gold-bright" : "text-white/80"}`}>{g.label}</div>
+                  <div className="text-[10px] text-white/40">{g.kcal} kcal/day</div>
+                </button>
+              ))}
+            </div>
+            <div className="pt-5 border-t border-gold/15 grid grid-cols-4 gap-3">
+              {[
+                { l: "Kcal", v: selected.kcal },
+                { l: "Protein", v: `${selected.p}g` },
+                { l: "Carbs", v: `${selected.c}g` },
+                { l: "Fats", v: `${selected.f}g` },
+              ].map((s) => (
+                <div key={s.l}>
+                  <div className="heading-track text-base text-gold-bright">{s.v}</div>
+                  <div className="text-[9px] uppercase tracking-widest text-white/40 mt-1">{s.l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* TRACKER */}
+          <div className="glass-panel rounded-xl p-7">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <div className="text-[10px] heading-track text-gold mb-1">Live Nutrition Tracker</div>
+                <div className="font-display font-bold text-white text-xl">Today's Performance</div>
+              </div>
+              <Activity className="w-5 h-5 text-gold-bright" />
+            </div>
+            <div className="space-y-5">
+              {trackerRows.map((row) => {
+                const pct = Math.min(100, (row.value / row.goal) * 100) * progress;
+                return (
+                  <div key={row.label}>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <row.icon className="w-3.5 h-3.5 text-gold-bright" />
+                        <span className="text-xs heading-track text-white/80">{row.label}</span>
+                      </div>
+                      <div className="text-[11px] font-mono text-white/60">
+                        <span className="text-gold-bright">{row.value}</span> / {row.goal} {row.unit}
+                      </div>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
+                      <div className="h-full rounded-full bg-gradient-to-r from-gold to-gold-bright transition-all duration-1000 ease-out"
+                        style={{ width: `${pct}%`, boxShadow: "0 0 12px rgba(229,169,59,0.6)" }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ TESTIMONIALS ============ */}
+      <section className="py-28 bg-obsidian/40 border-y border-gold/10">
+        <div className="mx-auto max-w-7xl px-5">
+          <div className="text-center mb-14">
+            <div className="heading-track text-xs text-gold mb-3">Verified Athletes</div>
+            <h2 className="text-3xl sm:text-5xl font-display font-black uppercase text-white">
+              Trusted By <span className="text-gold-gradient">Champions.</span>
             </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-              EvoFuel is sold exclusively through our verified Telegram concierge —
-              bypassing counterfeit distribution networks and ensuring every batch
-              arrives sealed, dated, and tamper-evident.
-            </p>
-            <a href={TELEGRAM_URL} target="_blank" rel="noopener" className="btn-gold inline-flex items-center gap-2 text-xs">
-              <Send className="w-4 h-4" /> Order Now
-            </a>
+          </div>
+          <div className="grid md:grid-cols-3 gap-5">
+            {TESTIMONIALS.map((t) => (
+              <div key={t.n} className="glass-panel rounded-xl p-7 relative">
+                <div className="absolute top-5 right-5 flex items-center gap-1 text-[10px] heading-track text-gold-bright">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Verified
+                </div>
+                <div className="flex items-center gap-3 mb-5">
+                  <img src={t.avatar} alt={t.n} className="w-12 h-12 rounded-full border border-gold/40 object-cover" />
+                  <div>
+                    <div className="text-sm font-semibold text-white">{t.n}</div>
+                    <div className="text-[10px] text-white/50">{t.r}</div>
+                  </div>
+                </div>
+                <div className="flex gap-1 mb-3">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="w-3.5 h-3.5 fill-gold text-gold" />
+                  ))}
+                </div>
+                <p className="text-sm text-white/70 leading-relaxed italic">"{t.q}"</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ============ CONTACT ============ */}
+      <section id="contact" className="py-28 mx-auto max-w-7xl px-5">
+        <div className="relative overflow-hidden rounded-2xl glass-panel p-10 lg:p-16">
+          <div className="absolute inset-0 opacity-40" style={{ background: "radial-gradient(ellipse at center, rgba(212,175,55,0.3), transparent 70%)" }} />
+          <div className="relative grid lg:grid-cols-2 gap-10 items-center">
+            <div>
+              <div className="heading-track text-xs text-gold mb-3">The Concierge Channel</div>
+              <h2 className="text-3xl sm:text-5xl font-display font-black uppercase text-white mb-5">
+                Direct From <span className="text-gold-gradient">The Source.</span>
+              </h2>
+              <p className="text-white/65 leading-relaxed mb-8 max-w-lg">
+                EvoFuel is sold exclusively through our verified Telegram concierge — bypassing counterfeit distribution and guaranteeing every batch arrives sealed, dated and tamper-evident.
+              </p>
+              <div className="flex flex-wrap gap-3 mb-8">
+                <a href={TELEGRAM_URL} target="_blank" rel="noopener" className="btn-gold inline-flex items-center gap-2 text-xs">
+                  <Send className="w-4 h-4" /> Order on Telegram
+                </a>
+                <a href="https://wa.me/" target="_blank" rel="noopener" className="btn-ghost-gold inline-flex items-center gap-2 text-xs">
+                  <MessageCircle className="w-4 h-4" /> WhatsApp Support
+                </a>
+              </div>
+              <div className="flex items-center gap-3">
+                {[Instagram, Youtube, Facebook].map((Ic, i) => (
+                  <a key={i} href="#" className="w-10 h-10 grid place-items-center rounded-full border border-gold/30 text-gold-bright hover:bg-gold/10 hover:border-gold/60 transition-all">
+                    <Ic className="w-4 h-4" />
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-4">
+              {[
+                { ic: Phone, l: "Concierge Line", v: "+1 (888) EVO-FUEL" },
+                { ic: Send, l: "Telegram Channel", v: "@evo_nexusbot" },
+                { ic: MessageCircle, l: "WhatsApp Support", v: "Available 24/7" },
+                { ic: CircleDot, l: "Headquarters", v: "Atelier 07 · Geneva" },
+              ].map((c) => (
+                <div key={c.l} className="flex items-center gap-4 p-4 rounded-md bg-black/40 border border-white/5">
+                  <div className="w-10 h-10 rounded-md grid place-items-center bg-gradient-to-br from-gold/20 to-transparent border border-gold/30">
+                    <c.ic className="w-4 h-4 text-gold-bright" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] heading-track text-white/50">{c.l}</div>
+                    <div className="text-sm font-semibold text-white">{c.v}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
