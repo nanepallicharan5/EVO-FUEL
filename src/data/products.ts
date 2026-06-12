@@ -12,7 +12,11 @@ export type Product = {
   goals: string[];
 };
 
-import stage from "@/assets/evofuel-stage.png.asset.json";
+import whey from "@/assets/evofuel-whey.png.asset.json";
+import creatine from "@/assets/evofuel-creatine.png.asset.json";
+import bcaa from "@/assets/evofuel-bcaa.png.asset.json";
+import preworkout from "@/assets/evofuel-preworkout.png.asset.json";
+import performance from "@/assets/evofuel-performance.png.asset.json";
 
 export const products: Product[] = [
   {
@@ -21,7 +25,7 @@ export const products: Product[] = [
     tagline: "Double Rich Chocolate",
     category: "Protein",
     accent: "gold",
-    hero: stage.url,
+    hero: whey.url,
     description:
       "Cross-flow micro-filtered whey isolate delivering 24g of clinically verified protein per serving with zero artificial thickeners.",
     highlights: [
@@ -49,7 +53,7 @@ export const products: Product[] = [
     tagline: "Micronized 200 Mesh",
     category: "Performance",
     accent: "champagne",
-    hero: stage.url,
+    hero: creatine.url,
     description:
       "Pharmaceutical-grade micronized creatine monohydrate. 83 clinical servings, zero fillers, third-party batch verified.",
     highlights: [
@@ -74,7 +78,7 @@ export const products: Product[] = [
     tagline: "Blue Raspberry",
     category: "Intra-Workout",
     accent: "cobalt",
-    hero: stage.url,
+    hero: bcaa.url,
     description:
       "2:1:1 instantized branched-chain amino acids engineered for sustained mid-workout endurance and recovery acceleration.",
     highlights: [
@@ -102,7 +106,7 @@ export const products: Product[] = [
     tagline: "Fruit Punch",
     category: "Pre-Workout",
     accent: "crimson",
-    hero: stage.url,
+    hero: preworkout.url,
     description:
       "Explosive energy, surgical focus, vascular pumps. Fully disclosed milligram dosing — no proprietary smokescreens.",
     highlights: [
@@ -131,7 +135,7 @@ export const products: Product[] = [
     tagline: "All-In-One Formula",
     category: "Stack",
     accent: "crimson",
-    hero: stage.url,
+    hero: performance.url,
     description:
       "The complete unified performance formula — energy, endurance, focus, and strength engineered into one premium tier.",
     highlights: [
