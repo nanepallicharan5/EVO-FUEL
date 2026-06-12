@@ -182,9 +182,11 @@
 }
 
 @utility text-gold-gradient {
-  background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 50%, oklch(0.55 0.12 70) 100%);
+  background-image: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 50%, oklch(0.55 0.12 70) 100%);
+  background-color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
   display: inline-block;
   padding-block: 0.12em;
