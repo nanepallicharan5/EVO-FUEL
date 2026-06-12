@@ -11,6 +11,8 @@ import { PageShell } from "@/components/layout/PageShell";
 import whey from "@/assets/evofuel-whey.png.asset.json";
 import creatine from "@/assets/evofuel-creatine.png.asset.json";
 import stage from "@/assets/evofuel-stage.png.asset.json";
+import bcaa from "@/assets/evofuel-bcaa.png.asset.json";
+import preworkout from "@/assets/evofuel-preworkout.png.asset.json";
 import heroVideo from "@/assets/evofuel-hero.mp4.asset.json";
 import { TELEGRAM_URL } from "@/lib/telegram";
 import { Logo } from "@/components/brand/Logo";
@@ -63,7 +65,7 @@ const PRODUCT_SECTIONS = [
   {
     id: "bcaa", eyebrow: "03 · Recovery Sanctuary", title: "BCAA 5000",
     subtitle: "Blue Raspberry · 2:1:1 Ratio",
-    image: stage.url, status: "Low Stock", tone: "warn" as const,
+    image: bcaa.url, status: "Low Stock", tone: "warn" as const,
     benefits: [
       { k: "5g", v: "Instantized BCAAs" },
       { k: "2:1:1", v: "Clinical Ratio" },
@@ -74,8 +76,8 @@ const PRODUCT_SECTIONS = [
   },
   {
     id: "pre", eyebrow: "04 · Energy Reactor", title: "Pre-Workout",
-    subtitle: "Fruit Punch · Surgical Stimulation",
-    image: stage.url, status: "In Stock", tone: "ok" as const,
+    subtitle: "Deep Crimson · Surgical Stimulation",
+    image: preworkout.url, status: "In Stock", tone: "ok" as const,
     benefits: [
       { k: "6g", v: "L-Citrulline Malate" },
       { k: "3.2g", v: "Beta-Alanine" },
