@@ -2,105 +2,152 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Send, Sparkles } from "lucide-react";
 import { TELEGRAM_URL } from "@/lib/telegram";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const FRAME_BASE =
   "https://hyosyxuqwyvryxmuyobi.supabase.co/storage/v1/object/public/frames";
 const FRAME_COUNT = 184;
 const FRAME_SUFFIX = "_delay-0.043s.webp";
+const INITIAL_BATCH = 18;
+const WINDOW_RADIUS = 30; // frames to keep loaded around current
 
 function frameUrl(i: number) {
   return `${FRAME_BASE}/frame_${String(i).padStart(3, "0")}${FRAME_SUFFIX}`;
 }
 
+type FrameBitmap = ImageBitmap | HTMLImageElement;
+
+// Deterministic pseudo-random for SSR-safe particle positions
+function seeded(i: number, salt: number) {
+  const x = Math.sin(i * 9301 + salt * 49297) * 233280;
+  return x - Math.floor(x);
+}
+
 export function ScrollFrameHero() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const framesRef = useRef<(HTMLImageElement | null)[]>(
+  const framesRef = useRef<(FrameBitmap | null)[]>(
     Array(FRAME_COUNT).fill(null),
   );
-  const currentFrame = useRef(0);
-  const rafRef = useRef<number | null>(null);
-  const [loaded, setLoaded] = useState(0);
+  const loadingRef = useRef<Set<number>>(new Set());
+  const progressObj = useRef({ frame: 0 });
+  const loadedCountRef = useRef(0);
+  const [pct, setPct] = useState(0);
   const [ready, setReady] = useState(false);
 
-  // Preload frames in batches: first 24 eagerly, rest progressively
+  // Load a single frame as ImageBitmap when supported, else HTMLImageElement.
+  // Bitmaps are cheaper to draw and can be decoded off-main-thread.
+  const loadFrame = (i: number): Promise<void> => {
+    if (framesRef.current[i] || loadingRef.current.has(i)) return Promise.resolve();
+    loadingRef.current.add(i);
+    const useBitmap = typeof createImageBitmap === "function";
+    const url = frameUrl(i);
+    const finish = (bmp: FrameBitmap | null) => {
+      loadingRef.current.delete(i);
+      if (!bmp) return;
+      framesRef.current[i] = bmp;
+      loadedCountRef.current += 1;
+      // Throttle pct updates to avoid noisy re-renders
+      const next = Math.round((loadedCountRef.current / FRAME_COUNT) * 100);
+      setPct((prev) => (next !== prev ? next : prev));
+    };
+    if (useBitmap) {
+      return fetch(url, { cache: "force-cache" })
+        .then((r) => r.blob())
+        .then((b) => createImageBitmap(b))
+        .then((bmp) => finish(bmp))
+        .catch(() => finish(null));
+    }
+    return new Promise<void>((res) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = url;
+      img.onload = () => {
+        finish(img);
+        res();
+      };
+      img.onerror = () => {
+        finish(null);
+        res();
+      };
+    });
+  };
+
+  // Initial preload + idle background loader
   useEffect(() => {
     let cancelled = false;
-    const load = (i: number) =>
-      new Promise<void>((res) => {
-        if (framesRef.current[i]) return res();
-        const img = new Image();
-        img.decoding = "async";
-        img.loading = "eager";
-        img.src = frameUrl(i);
-        img.onload = () => {
-          framesRef.current[i] = img;
-          if (!cancelled) setLoaded((n) => n + 1);
-          res();
-        };
-        img.onerror = () => res();
-      });
-
     (async () => {
-      // Critical first frames for instant first paint
-      const initial = 24;
       await Promise.all(
-        Array.from({ length: Math.min(initial, FRAME_COUNT) }, (_, i) => load(i)),
+        Array.from({ length: Math.min(INITIAL_BATCH, FRAME_COUNT) }, (_, i) =>
+          loadFrame(i),
+        ),
       );
       if (cancelled) return;
       setReady(true);
-      draw();
-      // Background load the rest in small concurrent chunks
-      const concurrency = 6;
-      let next = initial;
-      const workers = Array.from({ length: concurrency }, async () => {
-        while (!cancelled && next < FRAME_COUNT) {
-          const i = next++;
-          await load(i);
+      drawCurrent();
+
+      // Background load the rest with low priority
+      const ric: (cb: () => void) => number =
+        (window as any).requestIdleCallback ||
+        ((cb: () => void) => window.setTimeout(cb, 32));
+      let next = INITIAL_BATCH;
+      const tick = () => {
+        if (cancelled || next >= FRAME_COUNT) return;
+        const batch: Promise<void>[] = [];
+        for (let k = 0; k < 4 && next < FRAME_COUNT; k++, next++) {
+          batch.push(loadFrame(next));
         }
-      });
-      await Promise.all(workers);
+        Promise.all(batch).then(() => ric(tick));
+      };
+      ric(tick);
     })();
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Resize canvas to its CSS size at device pixel ratio
   const sizeCanvas = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const { clientWidth, clientHeight } = canvas;
-    canvas.width = Math.floor(clientWidth * dpr);
-    canvas.height = Math.floor(clientHeight * dpr);
+    const w = Math.floor(clientWidth * dpr);
+    const h = Math.floor(clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
   };
 
-  const draw = () => {
+  const drawCurrent = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
-    // Pick nearest loaded frame to currentFrame
-    let idx = Math.round(currentFrame.current);
+    const target = progressObj.current.frame;
+    let idx = Math.round(target);
+    if (idx < 0) idx = 0;
+    if (idx > FRAME_COUNT - 1) idx = FRAME_COUNT - 1;
+    // Nearest-loaded fallback to avoid white flashes
     if (!framesRef.current[idx]) {
       let back = idx;
       while (back >= 0 && !framesRef.current[back]) back--;
       let fwd = idx;
       while (fwd < FRAME_COUNT && !framesRef.current[fwd]) fwd++;
-      idx =
-        back >= 0 && (fwd >= FRAME_COUNT || idx - back <= fwd - idx)
-          ? back
-          : fwd;
+      const pickBack =
+        back >= 0 && (fwd >= FRAME_COUNT || idx - back <= fwd - idx);
+      idx = pickBack ? back : fwd;
     }
     const img = framesRef.current[idx];
     if (!img) return;
     const cw = canvas.width;
     const ch = canvas.height;
-    ctx.clearRect(0, 0, cw, ch);
-    // cover fit
-    const ir = img.width / img.height;
+    const iw = (img as any).width;
+    const ih = (img as any).height;
+    const ir = iw / ih;
     const cr = cw / ch;
     let dw = cw,
       dh = ch,
@@ -115,54 +162,59 @@ export function ScrollFrameHero() {
       dh = cw / ir;
       dy = (ch - dh) / 2;
     }
-    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.drawImage(img as CanvasImageSource, dx, dy, dw, dh);
   };
 
-  // Scroll → frame
+  // Prefetch frames in a window around the current index
+  const ensureWindow = (center: number) => {
+    const start = Math.max(0, center - 4);
+    const end = Math.min(FRAME_COUNT - 1, center + WINDOW_RADIUS);
+    for (let i = start; i <= end; i++) loadFrame(i);
+  };
+
+  // GSAP ScrollTrigger setup (scrub smoothing maps scroll → frame index)
   useEffect(() => {
+    if (!ready) return;
     sizeCanvas();
-    draw();
-    const onScroll = () => {
-      const sec = sectionRef.current;
-      if (!sec) return;
-      const rect = sec.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const total = sec.offsetHeight - vh;
-      const scrolled = Math.min(Math.max(-rect.top, 0), total);
-      const p = total > 0 ? scrolled / total : 0;
-      const target = p * (FRAME_COUNT - 1);
-      // Smooth interpolation toward target
-      const animate = () => {
-        const cur = currentFrame.current;
-        const diff = target - cur;
-        if (Math.abs(diff) < 0.05) {
-          currentFrame.current = target;
-          draw();
-          rafRef.current = null;
-          return;
-        }
-        currentFrame.current = cur + diff * 0.18;
-        draw();
-        rafRef.current = requestAnimationFrame(animate);
-      };
-      if (rafRef.current == null) rafRef.current = requestAnimationFrame(animate);
-    };
+    drawCurrent();
+
+    const tween = gsap.to(progressObj.current, {
+      frame: FRAME_COUNT - 1,
+      ease: "none",
+      snap: { frame: 1 },
+      scrollTrigger: {
+        trigger: sectionRef.current,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.5, // smoothing — eliminates frame jumps
+      },
+      onUpdate: () => {
+        drawCurrent();
+        ensureWindow(Math.round(progressObj.current.frame));
+      },
+    });
+
     const onResize = () => {
       sizeCanvas();
-      draw();
+      drawCurrent();
+      ScrollTrigger.refresh();
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
-    onScroll();
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      tween.scrollTrigger?.kill();
+      tween.kill();
       window.removeEventListener("resize", onResize);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
-  const pct = Math.round((loaded / FRAME_COUNT) * 100);
+  // Particles: stable seeded values to avoid SSR hydration mismatch
+  const particles = Array.from({ length: 22 }, (_, i) => ({
+    left: seeded(i, 1) * 100,
+    top: seeded(i, 2) * 100,
+    size: 1 + Math.floor(seeded(i, 3) * 3),
+    dur: 6 + seeded(i, 4) * 5,
+    delay: seeded(i, 5) * 5,
+  }));
 
   return (
     <section
@@ -183,19 +235,19 @@ export function ScrollFrameHero() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(229,169,59,0.18),transparent_55%),radial-gradient(ellipse_at_50%_100%,rgba(0,0,0,0.95),transparent_60%),radial-gradient(ellipse_at_50%_0%,rgba(0,0,0,0.85),transparent_55%)]" />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.55)_0%,transparent_25%,transparent_70%,rgba(0,0,0,0.75)_100%)]" />
 
-        {/* Floating particles */}
+        {/* Floating particles (deterministic positions for SSR parity) */}
         <div className="pointer-events-none absolute inset-0">
-          {Array.from({ length: 22 }).map((_, i) => (
+          {particles.map((p, i) => (
             <span
               key={i}
               className="absolute rounded-full bg-gold/70"
               style={{
-                left: `${(i * 37) % 100}%`,
-                top: `${(i * 53) % 100}%`,
-                width: `${1 + (i % 3)}px`,
-                height: `${1 + (i % 3)}px`,
+                left: `${p.left}%`,
+                top: `${p.top}%`,
+                width: `${p.size}px`,
+                height: `${p.size}px`,
                 boxShadow: "0 0 8px rgba(229,169,59,0.7)",
-                animation: `float ${6 + (i % 5)}s ease-in-out ${(i % 6) * 0.7}s infinite`,
+                animation: `float ${p.dur}s ease-in-out ${p.delay}s infinite`,
               }}
             />
           ))}
