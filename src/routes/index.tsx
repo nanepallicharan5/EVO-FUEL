@@ -8,6 +8,7 @@ import {
   HeartPulse, Truck, Headphones, Target, CheckCircle2, Crown,
 } from "lucide-react";
 import { PageShell } from "@/components/layout/PageShell";
+import { ScrollFrameHero } from "@/components/hero/ScrollFrameHero";
 import whey from "@/assets/evofuel-whey.png.asset.json";
 import creatine from "@/assets/evofuel-creatine.png.asset.json";
 import stage from "@/assets/evofuel-stage.png.asset.json";
@@ -160,8 +161,12 @@ function Index() {
 
   return (
     <PageShell>
-      {/* ============ HERO ============ */}
-      <section className="relative min-h-[100vh] overflow-hidden -mt-24 pt-24 bg-[#070707]">
+      {/* ============ SCROLL-CONTROLLED CINEMATIC HERO ============ */}
+      <div className="-mt-24">
+        <ScrollFrameHero />
+      </div>
+      {/* legacy hero (hidden) */}
+      <section className="hidden">
         {/* Backdrop layers */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(229,169,59,0.18),transparent_55%),radial-gradient(ellipse_at_10%_90%,rgba(0,0,0,0.95),transparent_60%)]" />
         <div className="absolute -left-40 top-10 w-[55%] h-[120%] opacity-30 -rotate-6 blur-3xl bg-[linear-gradient(180deg,transparent,rgba(212,175,55,0.22),transparent)]" />
