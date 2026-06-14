@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { PageShell } from "@/components/layout/PageShell";
 import { ScrollFrameHero } from "@/components/hero/ScrollFrameHero";
+import { BrandTrustExperience } from "@/components/brand/BrandTrustExperience";
 import whey from "@/assets/evofuel-whey.png.asset.json";
 import creatine from "@/assets/evofuel-creatine.png.asset.json";
 import stage from "@/assets/evofuel-stage.png.asset.json";
@@ -165,6 +166,8 @@ function Index() {
       <div className="-mt-24">
         <ScrollFrameHero />
       </div>
+      {/* ============ BRAND TRUST EXPERIENCE ============ */}
+      <BrandTrustExperience />
       {/* legacy hero (hidden) */}
       <section className="hidden">
         {/* Backdrop layers */}
