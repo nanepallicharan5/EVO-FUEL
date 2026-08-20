@@ -10,6 +10,7 @@ import {
 import { PageShell } from "@/components/layout/PageShell";
 import { ScrollFrameHero } from "@/components/hero/ScrollFrameHero";
 import { BrandTrustExperience } from "@/components/brand/BrandTrustExperience";
+import { Reveal } from "@/components/motion/Reveal";
 import whey from "@/assets/evofuel-whey.png.asset.json";
 import creatine from "@/assets/evofuel-creatine.png.asset.json";
 import stage from "@/assets/evofuel-stage.png.asset.json";
@@ -292,7 +293,7 @@ function Index() {
           </div>
 
           <div className={`relative mx-auto max-w-7xl px-5 lg:px-10 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
-            <div>
+            <Reveal y={32}>
               <div className="text-[10px] heading-track text-gold mb-4">{p.eyebrow}</div>
               <h2 className="text-4xl sm:text-6xl font-display font-black uppercase leading-[0.95] mb-3 text-white">
                 {p.title}
@@ -316,13 +317,13 @@ function Index() {
                   <span className="text-[10px] heading-track text-white/70">{p.status}</span>
                 </div>
               </div>
-            </div>
+            </Reveal>
 
-            <div className="relative">
+            <Reveal className="relative" delay={120} y={40}>
               <div className="absolute inset-0 rounded-full blur-3xl bg-[radial-gradient(circle,rgba(229,169,59,0.4),transparent_65%)]" />
               <img src={p.image} alt={p.title}
                 className="relative w-full max-w-[560px] mx-auto object-contain drop-shadow-[0_50px_80px_rgba(0,0,0,0.7)]" />
-            </div>
+            </Reveal>
           </div>
         </section>
       ))}
@@ -330,19 +331,19 @@ function Index() {
       {/* ============ WHY EVOFUEL ============ */}
       <section className="py-28 bg-obsidian/40 border-y border-gold/10">
         <div className="mx-auto max-w-7xl px-5">
-          <div className="text-center mb-14">
+          <Reveal className="text-center mb-14">
             <div className="heading-track text-xs text-gold mb-3">The Standard</div>
             <h2 className="text-3xl sm:text-5xl font-display font-black uppercase text-white">Why Choose <span className="text-gold-gradient">EvoFuel</span></h2>
-          </div>
+          </Reveal>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {REASONS.map((r) => (
-              <div key={r.t} className="glass-panel rounded-md p-7 group hover:border-gold/40 transition-all duration-300">
+            {REASONS.map((r, ri) => (
+              <Reveal key={r.t} delay={ri * 80} className="glass-panel rounded-md p-7 group hover:border-gold/40">
                 <div className="w-12 h-12 rounded-md grid place-items-center bg-gradient-to-br from-gold/20 to-transparent border border-gold/30 mb-5 group-hover:scale-105 transition-transform">
                   <r.ic className="w-5 h-5 text-gold-bright" />
                 </div>
                 <div className="heading-track text-sm text-gold mb-2">{r.t}</div>
                 <p className="text-sm text-white/60 leading-relaxed">{r.d}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -350,16 +351,16 @@ function Index() {
 
       {/* ============ DIET PLANNER + TRACKER ============ */}
       <section className="py-28 mx-auto max-w-7xl px-5">
-        <div className="text-center mb-14">
+        <Reveal className="text-center mb-14">
           <div className="heading-track text-xs text-gold mb-3">Performance Dashboard</div>
           <h2 className="text-3xl sm:text-5xl font-display font-black uppercase text-white">
             Plan. <span className="text-gold-gradient">Track. Transform.</span>
           </h2>
-        </div>
+        </Reveal>
 
         <div className="grid lg:grid-cols-[1fr_1.4fr] gap-6">
           {/* PLANNER */}
-          <div className="glass-panel rounded-xl p-7">
+          <Reveal className="glass-panel rounded-xl p-7">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <div className="text-[10px] heading-track text-gold mb-1">Diet Planner</div>
@@ -393,10 +394,10 @@ function Index() {
                 </div>
               ))}
             </div>
-          </div>
+          </Reveal>
 
           {/* TRACKER */}
-          <div className="glass-panel rounded-xl p-7">
+          <Reveal className="glass-panel rounded-xl p-7" delay={120}>
             <div className="flex items-center justify-between mb-6">
               <div>
                 <div className="text-[10px] heading-track text-gold mb-1">Live Nutrition Tracker</div>
@@ -426,22 +427,22 @@ function Index() {
                 );
               })}
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ============ TESTIMONIALS ============ */}
       <section className="py-28 bg-obsidian/40 border-y border-gold/10">
         <div className="mx-auto max-w-7xl px-5">
-          <div className="text-center mb-14">
+          <Reveal className="text-center mb-14">
             <div className="heading-track text-xs text-gold mb-3">Verified Athletes</div>
             <h2 className="text-3xl sm:text-5xl font-display font-black uppercase text-white">
               Trusted By <span className="text-gold-gradient">Champions.</span>
             </h2>
-          </div>
+          </Reveal>
           <div className="grid md:grid-cols-3 gap-5">
-            {TESTIMONIALS.map((t) => (
-              <div key={t.n} className="glass-panel rounded-xl p-7 relative">
+            {TESTIMONIALS.map((t, ti) => (
+              <Reveal key={t.n} delay={ti * 100} className="glass-panel rounded-xl p-7 relative">
                 <div className="absolute top-5 right-5 flex items-center gap-1 text-[10px] heading-track text-gold-bright">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Verified
                 </div>
@@ -458,7 +459,7 @@ function Index() {
                   ))}
                 </div>
                 <p className="text-sm text-white/70 leading-relaxed italic">"{t.q}"</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -466,7 +467,7 @@ function Index() {
 
       {/* ============ CONTACT ============ */}
       <section id="contact" className="py-28 mx-auto max-w-7xl px-5">
-        <div className="relative overflow-hidden rounded-2xl glass-panel p-10 lg:p-16">
+        <Reveal className="relative overflow-hidden rounded-2xl glass-panel p-10 lg:p-16" y={32}>
           <div className="absolute inset-0 opacity-40" style={{ background: "radial-gradient(ellipse at center, rgba(212,175,55,0.3), transparent 70%)" }} />
           <div className="relative grid lg:grid-cols-2 gap-10 items-center">
             <div>
@@ -512,7 +513,7 @@ function Index() {
               ))}
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </PageShell>
   );
