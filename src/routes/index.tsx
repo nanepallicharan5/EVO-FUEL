@@ -10,6 +10,7 @@ import {
 import { PageShell } from "@/components/layout/PageShell";
 import { ScrollFrameHero } from "@/components/hero/ScrollFrameHero";
 import { BrandTrustExperience } from "@/components/brand/BrandTrustExperience";
+import { Reveal } from "@/components/motion/Reveal";
 import whey from "@/assets/evofuel-whey.png.asset.json";
 import creatine from "@/assets/evofuel-creatine.png.asset.json";
 import stage from "@/assets/evofuel-stage.png.asset.json";
@@ -292,7 +293,7 @@ function Index() {
           </div>
 
           <div className={`relative mx-auto max-w-7xl px-5 lg:px-10 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
-            <div>
+            <Reveal y={32}>
               <div className="text-[10px] heading-track text-gold mb-4">{p.eyebrow}</div>
               <h2 className="text-4xl sm:text-6xl font-display font-black uppercase leading-[0.95] mb-3 text-white">
                 {p.title}
@@ -316,13 +317,13 @@ function Index() {
                   <span className="text-[10px] heading-track text-white/70">{p.status}</span>
                 </div>
               </div>
-            </div>
+            </Reveal>
 
-            <div className="relative">
+            <Reveal className="relative" delay={120} y={40}>
               <div className="absolute inset-0 rounded-full blur-3xl bg-[radial-gradient(circle,rgba(229,169,59,0.4),transparent_65%)]" />
               <img src={p.image} alt={p.title}
                 className="relative w-full max-w-[560px] mx-auto object-contain drop-shadow-[0_50px_80px_rgba(0,0,0,0.7)]" />
-            </div>
+            </Reveal>
           </div>
         </section>
       ))}
