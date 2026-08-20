@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { ShieldCheck, FlaskConical, Sparkles, Activity, HeartPulse, Flame, Trophy, Zap } from "lucide-react";
 import standardVideo from "@/assets/evofuel-standard.mp4.asset.json";
 import scienceVideo from "@/assets/evofuel-science.mp4.asset.json";
+import { Reveal } from "@/components/motion/Reveal";
 
 function useAutoplayInView(ref: React.RefObject<HTMLVideoElement | null>) {
   useEffect(() => {
@@ -122,10 +123,10 @@ export function BrandTrustExperience() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-            <div className="lg:col-span-8">
+            <Reveal className="lg:col-span-8" y={32}>
               <LuxuryVideo src={standardVideo.url} />
-            </div>
-            <div className="lg:col-span-4">
+            </Reveal>
+            <Reveal className="lg:col-span-4" delay={120} y={32}>
               <h2 className="font-display text-4xl md:text-5xl font-black uppercase leading-[0.95] tracking-[0.01em] text-white mb-6">
                 <span className="block">Built For Those</span>
                 <span className="block text-gold-gradient">Who Demand More.</span>
@@ -153,7 +154,7 @@ export function BrandTrustExperience() {
                   </div>
                 ))}
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -174,7 +175,7 @@ export function BrandTrustExperience() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-            <div className="lg:col-span-4 lg:order-1 order-2">
+            <Reveal className="lg:col-span-4 lg:order-1 order-2" y={32}>
               <h2 className="font-display text-4xl md:text-5xl font-black uppercase leading-[0.95] tracking-[0.01em] text-white mb-6">
                 <span className="block">Every Formula</span>
                 <span className="block text-gold-gradient">Has A Purpose.</span>
@@ -201,10 +202,10 @@ export function BrandTrustExperience() {
                   </div>
                 ))}
               </div>
-            </div>
-            <div className="lg:col-span-8 lg:order-2 order-1">
+            </Reveal>
+            <Reveal className="lg:col-span-8 lg:order-2 order-1" delay={120} y={32}>
               <LuxuryVideo src={scienceVideo.url} />
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
